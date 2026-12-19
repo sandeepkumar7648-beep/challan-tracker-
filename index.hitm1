@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laxmi Bhog | Police Expense Tracker</title>
+  <style>
+    :root {
+      --red: #991b1b;
+      --red-dark: #7f1d1d;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --bg: #fffdf7;
+      --border: #e5e7eb;
+      --text: #1f2937;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* Clean Brand Header */
+    .header {
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      color: #fff;
+      padding: 14px 18px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header img {
+      height: 46px;
+      background: #fff;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--gold);
+      object-fit: contain;
+    }
+    .logo-fallback {
+      display: none;
+      background: var(--gold);
+      color: #fff;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header small { color: #fde68a; font-size: 12px; }
+
+    .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold-bg);
+    }
+    .card-head h2 { margin: 0; font-size: 16px; color: var(--red-dark); }
+
+    /* Horizontal Entry Form */
+    .entry-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 720px) { .entry-row { grid-template-columns: 1fr 1fr; } }
+
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #4b5563; }
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-done {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 41px;
+    }
+    .btn-done:hover { background: var(--red-dark); }
+    .btn-small {
+      background: var(--gold-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pdf {
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pdf:hover { background: #0f172a; }
+
+    /* Hidden Add New Bar */
+    .add-new-bar {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #d1d5db;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .add-new-bar.show { display: grid; }
+    @media (max-width: 650px) { .add-new-bar.show { grid-template-columns: 1fr; } }
+
+    .msg { margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+    /* Dashboard Filter Bar */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      background: #fefce8;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #fde68a;
+    }
+    .filter-row .f-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+    .filter-row input[type="date"] { width: 150px; padding: 6px 8px; font-weight: 600; cursor: pointer; }
+    .filter-row input[type="text"] { width: 190px; padding: 6px 10px; }
+    .grand-pill {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    /* Print-Only Meta Info */
+    .print-meta {
+      display: none;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      justify-content: space-between;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 6px;
+    }
+
+    /* Table & Date Chips */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+    th { background: #fef2f2; color: var(--red-dark); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .total-cell { font-weight: 800; color: var(--red-dark); font-size: 15px; white-space: nowrap; }
+    .zero-text { color: #9ca3af; font-size: 13px; }
+    tfoot td { background: #fef2f2; font-weight: 800; color: var(--red-dark); font-size: 15px; }
+
+    /* A4 PDF / Print Styling */
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .container { margin: 8px auto; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .print-meta { display: flex; }
+      .header { padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
+      th, td { padding: 6px 8px; font-size: 12px; border: 1px solid #d1d5db; }
+      .chip { font-size: 11px; padding: 2px 6px; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Clean Header -->
+  <div class="header">
+    <div class="header-inner">
+      <img src="https://www.laxmibhog.com/images/logo.png" alt="Laxmi Bhog"
+           onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-block';" />
+      <div id="logoFallback" class="logo-fallback">LAXMI BHOG</div>
+      <div>
+        <h1>Police Expense Tracker</h1>
+        <small>Laxmi Bhog • Gaadi & SR Challan Record</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. SIMPLE ENTRY CARD (Hidden in PDF) -->
+    <div class="card no-print">
+      <div class="card-head">
+        <h2>➕ Nayi Entry (Google Sheet mein bhejein)</h2>
+        <button class="btn-small" onclick="toggleAddNew()">+ Naya Gaadi / SR Add Karein</button>
+      </div>
+
+      <div class="entry-row">
+        <div>
+          <label>Gaadi / SR Chunein</label>
+          <select id="entitySelect"></select>
+        </div>
+        <div>
+          <label>Date (Calendar se chunein)</label>
+          <input type="date" id="entryDate" />
+        </div>
+        <div>
+          <label>Amount (₹)</label>
+          <input type="number" id="entryAmount" placeholder="e.g. 200" />
+        </div>
+        <button class="btn-done" id="doneBtn" onclick="saveEntry()">Done ✅</button>
+      </div>
+
+      <!-- Optional: Add New Gaadi / SR -->
+      <div id="addNewBar" class="add-new-bar">
+        <div>
+          <label>Type</label>
+          <select id="newType">
+            <option value="person">SR / Banda</option>
+            <option value="vehicle">Gaadi</option>
+          </select>
+        </div>
+        <div>
+          <label>Naya Naam ya Gaadi Number</label>
+          <input type="text" id="newName" placeholder="e.g. Rajesh ya TATA 407" />
+        </div>
+        <button class="btn-done" style="background: var(--gold);" id="addBtn" onclick="addEntity()">Add</button>
+      </div>
+
+      <div class="msg" id="statusMsg"></div>
+    </div>
+
+    <!-- 2. SINGLE DASHBOARD WITH CALENDAR DATE FILTER & PDF BUTTON -->
+    <div class="card">
+      <div class="card-head no-print">
+        <h2>📊 Dashboard (Date-Wise Challan Report)</h2>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+            <input type="checkbox" id="onlyActive" checked onchange="renderDashboard()" style="width:auto;" />
+            Sirf jinka challan hua woh dikhao
+          </label>
+          <button class="btn-pdf" onclick="generatePDF()">📄 PDF / Print Report</button>
+        </div>
+      </div>
+
+      <!-- Shows only in PDF/Print -->
+      <div class="print-meta" id="printMeta">
+        <span id="printDateRange">Report Period: -</span>
+        <span id="printGeneratedOn">Generated: -</span>
+      </div>
+
+      <div class="filter-row no-print">
+        <div class="f-item">
+          <span>From:</span>
+          <input type="date" id="fromDate" onchange="renderDashboard()" />
+        </div>
+        <div class="f-item">
+          <span>To:</span>
+          <input type="date" id="toDate" onchange="renderDashboard()" />
+        </div>
+        <div class="f-item">
+          <input type="text" id="searchBox" placeholder="Gaadi / SR search..." oninput="renderDashboard()" />
+        </div>
+        <div class="grand-pill" id="grandTotalPill">Grand Total: ₹0</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th style="width:210px;">Gaadi / SR</th>
+              <th>Date-Wise Challan (Tarikh & Paisa)</th>
+              <th style="width:120px;">Total (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="dashBody">
+            <tr><td colspan="4">Google Sheet se data load ho raha hai...</td></tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" style="text-align:right;">Total (Selected Dates):</td>
+              <td id="footTotal">₹0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxaE2QCbwbC5tuXjMQRfLEIcE_6VdN6QMgicM6bTe8tamiIA0hwHtyxUlFnIZn6zBUQPQ/exec";
+
+    let allItems = [];
+    let isFirstLoad = true;
+
+    function toggleAddNew() {
+      document.getElementById("addNewBar").classList.toggle("show");
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso || !iso.includes("-")) return "-";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function generatePDF() {
+      const fromVal = document.getElementById("fromDate").value;
+      const toVal = document.getElementById("toDate").value;
+      const now = new Date();
+      const genStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+
+      document.getElementById("printDateRange").textContent =
+        `Report Period: ${formatDisplayDate(fromVal)} to ${formatDisplayDate(toVal)}`;
+      document.getElementById("printGeneratedOn").textContent = `Print Date: ${genStr}`;
+
+      window.print();
+    }
+
+    function setDefaultDates(latestMonth) {
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      if (!document.getElementById("entryDate").value) {
+        document.getElementById("entryDate").value = todayStr;
+      }
+
+      if (isFirstLoad) {
+        const y = latestMonth ? latestMonth.year : now.getFullYear();
+        const m = latestMonth ? latestMonth.month : now.getMonth();
+        const mm = String(m + 1).padStart(2, "0");
+        const lastDay = new Date(y, m + 1, 0).getDate();
+
+        document.getElementById("fromDate").value = `${y}-${mm}-01`;
+        document.getElementById("toDate").value = `${y}-${mm}-${String(lastDay).padStart(2, "0")}`;
+        isFirstLoad = false;
+      }
+    }
+
+    async function loadData() {
+      document.getElementById("dashBody").innerHTML = '<tr><td colspan="4">Google Sheet se data load ho raha hai...</td></tr>';
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+
+        allItems = data.items || [];
+        setDefaultDates(data.latestMonth);
+
+        const sel = document.getElementById("entitySelect");
+        const prev = sel.value;
+        sel.innerHTML = "";
+        allItems.forEach(item => {
+          const icon = item.type === "vehicle" ? "🚚" : "👤";
+          sel.add(new Option(`${icon} ${item.name}`, item.rawName));
+        });
+        if (prev) sel.value = prev;
+
+        renderDashboard();
+      } catch (err) {
+        document.getElementById("dashBody").innerHTML =
+          `<tr><td colspan="4" style="color:red;">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderDashboard() {
+      const fromVal = document.getElementById("fromDate").value;
+      const toVal = document.getElementById("toDate").value;
+      const q = document.getElementById("searchBox").value.toLowerCase();
+      const onlyActive = document.getElementById("onlyActive").checked;
+      const tbody = document.getElementById("dashBody");
+
+      const sameMonth = fromVal && toVal && fromVal.slice(0, 7) === toVal.slice(0, 7);
+      let grandTotal = 0;
+      const rows = [];
+
+      allItems.forEach(item => {
+        if (!item.name.toLowerCase().includes(q)) return;
+
+        const matched = (item.records || [])
+          .filter(r => (!fromVal || r.isoDate >= fromVal) && (!toVal || r.isoDate <= toVal))
+          .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+
+        const rowTotal = matched.reduce((sum, r) => sum + r.amount, 0);
+        if (onlyActive && rowTotal === 0) return;
+
+        grandTotal += rowTotal;
+        rows.push({ item, matched, rowTotal });
+      });
+
+      document.getElementById("grandTotalPill").textContent = "Grand Total: ₹" + grandTotal.toLocaleString("en-IN");
+      document.getElementById("footTotal").textContent = "₹" + grandTotal.toLocaleString("en-IN");
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4">Selected dates ke beech koi challan record nahi hai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const icon = r.item.type === "vehicle" ? "🚚" : "👤";
+        const chipsHtml = r.matched.length
+          ? `<div class="chips">${r.matched.map(m =>
+              `<span class="chip">${sameMonth ? m.day : m.day + " " + m.monthShort} ko ₹${m.amount}</span>`
+            ).join("")}</div>`
+          : `<span class="zero-text">Koi challan nahi</span>`;
+
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${icon} ${r.item.name}</strong></td>
+            <td>${chipsHtml}</td>
+            <td class="total-cell">₹${r.rowTotal.toLocaleString("en-IN")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function saveEntry() {
+      const rawName = document.getElementById("entitySelect").value;
+      const dateStr = document.getElementById("entryDate").value;
+      const amount = document.getElementById("entryAmount").value;
+      const msg = document.getElementById("statusMsg");
+      const btn = document.getElementById("doneBtn");
+
+      if (!dateStr) {
+        msg.style.color = "red";
+        msg.textContent = "Kripya Calendar se Date chunein!";
+        return;
+      }
+      if (!amount || Number(amount) <= 0) {
+        msg.style.color = "red";
+        msg.textContent = "Kripya sahi amount daalein!";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "addExpense", rawName, dateStr, amount })
+        });
+        const data = await res.json();
+        msg.style.color = data.status === "success" ? "green" : "red";
+        msg.textContent = (data.status === "success" ? "✅ " : "❌ ") + data.message;
+        if (data.status === "success") {
+          document.getElementById("entryAmount").value = "";
+          loadData();
+        }
+      } catch (e) {
+        msg.style.color = "red";
+        msg.textContent = "❌ Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Done ✅";
+      }
+    }
+
+    async function addEntity() {
+      const entityType = document.getElementById("newType").value;
+      const name = document.getElementById("newName").value.trim();
+      const dateStr = document.getElementById("entryDate").value;
+      const msg = document.getElementById("statusMsg");
+      const btn = document.getElementById("addBtn");
+
+      if (!name) {
+        msg.style.color = "red";
+        msg.textContent = "Naam ya Gaadi number likhein!";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Adding...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "addEntity", entityType, name, dateStr })
+        });
+        const data = await res.json();
+        msg.style.color = data.status === "success" ? "green" : "red";
+        msg.textContent = (data.status === "success" ? "✅ " : "❌ ") + data.message;
+        if (data.status === "success") {
+          document.getElementById("newName").value = "";
+          toggleAddNew();
+          loadData();
+        }
+      } catch (e) {
+        msg.style.color = "red";
+        msg.textContent = "❌ Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Add";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadData);
+  </script>
+</body>
+</html>
